@@ -1,0 +1,11 @@
+# Xcode / Generated
+*.xcodeproj/
+*.xcworkspace/
+build/
+build_iphone/
+build_sim/
+DerivedData/
+*.ipa
+*.zip
+.DS_Store
+FourWins/Info.plist

@@ -1,0 +1,61 @@
+name: FourWins
+options:
+  bundleIdPrefix: com.fourwins
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: "NO"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+targets:
+  FourWins:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: FourWins
+    settings:
+      base:
+        PRODUCT_NAME: FourWins
+        PRODUCT_BUNDLE_IDENTIFIER: com.fourwins.app
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: ""
+        PROVISIONING_PROFILE_SPECIFIER: ""
+        DEVELOPMENT_TEAM: ""
+        SWIFT_EMIT_LOC_STRINGS: "YES"
+    info:
+      path: FourWins/Info.plist
+      properties:
+        CFBundleDisplayName: 4Wins
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen:
+          UIColorName: ""
+        UIUserInterfaceStyle: Dark
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSPhotoLibraryAddUsageDescription: "4Wins needs permission to save your generated Lock Screen wallpaper PNG to Photos."
+        NSPhotoLibraryUsageDescription: "4Wins lets you choose a background photo for your custom Lock Screen wallpaper."
+        LSApplicationQueriesSchemes:
+          - shortcuts
+
+schemes:
+  FourWins:
+    build:
+      targets:
+        FourWins: all
+    run:
+      config: Debug
+    archive:
+      config: Release

@@ -1,0 +1,109 @@
+name: Build 4Wins iOS IPA (Unsigned for Sideloadly)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      build_simulator:
+        description: "Also build Simulator .app.zip for Appetize.io"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  build-ipa:
+    name: Build Unsigned IPA (iPhone)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned Release for iPhone (iphoneos)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project FourWins.xcodeproj \
+            -scheme FourWins \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build_iphone \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package Unsigned IPA
+        run: |
+          APP_PATH="build_iphone/Build/Products/Release-iphoneos/FourWins.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Error: FourWins.app not found at $APP_PATH"
+            find build_iphone -maxdepth 5
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r -y 4Wins-unsigned.ipa Payload
+          rm -rf Payload
+          ls -lh 4Wins-unsigned.ipa
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4Wins-iPhone-Sideloadly-IPA
+          path: 4Wins-unsigned.ipa
+          retention-days: 30
+
+  build-simulator:
+    name: Build Simulator App (Optional for Appetize.io)
+    if: github.event_name == 'workflow_dispatch' && inputs.build_simulator == true
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build for iOS Simulator
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project FourWins.xcodeproj \
+            -scheme FourWins \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath build_sim \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Zip Simulator App
+        run: |
+          APP_PATH="build_sim/Build/Products/Debug-iphonesimulator/FourWins.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Error: Simulator FourWins.app not found"
+            exit 1
+          fi
+          cd "build_sim/Build/Products/Debug-iphonesimulator"
+          zip -r -y "$GITHUB_WORKSPACE/4Wins-simulator.app.zip" FourWins.app
+
+      - name: Upload Simulator Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4Wins-Simulator-Appetize
+          path: 4Wins-simulator.app.zip
+          retention-days: 14
